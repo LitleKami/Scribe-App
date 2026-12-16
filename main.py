@@ -160,7 +160,7 @@ def create_app() -> Flask:
 # --------------------------------------------------------------------------
 
 
-class Users(UserMixin, db.Model):
+class Users(UserMixin, db.Model):  # type: ignore[name-defined]
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
@@ -182,7 +182,7 @@ class Users(UserMixin, db.Model):
         return bcrypt.check_password_hash(self.password_hash, password)
 
 
-class BlogPost(db.Model):
+class BlogPost(db.Model):  # type: ignore[name-defined]
     __tablename__ = "blog_post"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     title: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
@@ -199,7 +199,7 @@ class BlogPost(db.Model):
     )
 
 
-class Comment(db.Model):
+class Comment(db.Model):  # type: ignore[name-defined]
     __tablename__ = "comments"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     text: Mapped[str] = mapped_column(Text, nullable=False)
