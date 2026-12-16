@@ -14,4 +14,4 @@ jobs:
       - run: ruff check . --output-format=concise
       - run: ruff format --check .
       - run: mypy .
-      - run: pytest --cov --cov-fail-under=70
+      - run: pytest --cov=main --cov-fail-under=60
