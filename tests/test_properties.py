@@ -4,9 +4,7 @@ import tempfile
 
 # Must be set before importing the app
 os.environ.setdefault("FLASK_SECRET_KEY", "test-secret-key")
-os.environ["SQLALCHEMY_DATABASE_URI"] = (
-    f"sqlite:///{os.path.join(tempfile.mkdtemp(), 'test.db')}"
-)
+os.environ["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{os.path.join(tempfile.mkdtemp(), 'test.db')}"
 os.environ["SESSION_COOKIE_SECURE"] = "false"
 
 from hypothesis import given, settings
@@ -39,9 +37,7 @@ def _post_urls():
 POST_URLS = _post_urls()
 
 path_text = st.text(alphabet=string.ascii_letters + string.digits + "-_/.%", max_size=40)
-form_data = st.dictionaries(
-    st.text(min_size=1, max_size=20), st.text(max_size=200), max_size=6
-)
+form_data = st.dictionaries(st.text(min_size=1, max_size=20), st.text(max_size=200), max_size=6)
 
 
 @settings(max_examples=100, deadline=None)

@@ -3,26 +3,29 @@ from __future__ import annotations
 import os
 from datetime import datetime as dt
 from functools import wraps
-from typing import List
 
 import bleach
 import click
-from flask import (Flask, abort, flash, redirect, render_template, request,
-                   url_for)
+from flask import Flask, abort, flash, redirect, render_template, url_for
 from flask_bcrypt import Bcrypt
 from flask_bootstrap import Bootstrap5
 from flask_caching import Cache
 from flask_ckeditor import CKEditor, CKEditorField
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-from flask_login import (LoginManager, UserMixin, current_user, login_required,
-                         login_user, logout_user)
+from flask_login import (
+    LoginManager,
+    UserMixin,
+    current_user,
+    login_required,
+    login_user,
+    logout_user,
+)
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import FlaskForm
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, event
-from sqlalchemy.orm import (DeclarativeBase, Mapped, mapped_column,
-                            relationship)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from wtforms import PasswordField, StringField, SubmitField, TextAreaField
 from wtforms.validators import URL, DataRequired, Email, Length
 
@@ -46,10 +49,41 @@ limiter = Limiter(key_func=get_remote_address)
 
 # Tags CKEditor may legitimately produce. Everything else is stripped.
 ALLOWED_TAGS = [
-    "p", "br", "hr", "strong", "b", "em", "i", "u", "s", "sub", "sup",
-    "blockquote", "code", "pre", "ul", "ol", "li", "a", "img",
-    "h1", "h2", "h3", "h4", "h5", "h6", "span", "div", "table", "thead",
-    "tbody", "tr", "th", "td", "figure", "figcaption",
+    "p",
+    "br",
+    "hr",
+    "strong",
+    "b",
+    "em",
+    "i",
+    "u",
+    "s",
+    "sub",
+    "sup",
+    "blockquote",
+    "code",
+    "pre",
+    "ul",
+    "ol",
+    "li",
+    "a",
+    "img",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "span",
+    "div",
+    "table",
+    "thead",
+    "tbody",
+    "tr",
+    "th",
+    "td",
+    "figure",
+    "figcaption",
 ]
 ALLOWED_ATTRS = {
     "a": ["href", "title", "rel", "target"],
@@ -75,7 +109,7 @@ def create_app() -> Flask:
     secret = os.environ.get("FLASK_SECRET_KEY")
     if not secret:
         if os.environ.get("FLASK_ENV") == "development":
-            secret = "dev-only-insecure-key"
+            secret = "dev-only-insecure-key"  # noqa: S105
         else:
             raise RuntimeError("FLASK_SECRET_KEY must be set")
     app.config["SECRET_KEY"] = secret
@@ -134,10 +168,10 @@ class Users(UserMixin, db.Model):
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
-    posts: Mapped[List["BlogPost"]] = relationship(
+    posts: Mapped[list["BlogPost"]] = relationship(
         back_populates="writer", cascade="all, delete-orphan"
     )
-    comments: Mapped[List["Comment"]] = relationship(
+    comments: Mapped[list["Comment"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
 
@@ -160,7 +194,7 @@ class BlogPost(db.Model):
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     writer: Mapped["Users"] = relationship(back_populates="posts")
-    comments: Mapped[List["Comment"]] = relationship(
+    comments: Mapped[list["Comment"]] = relationship(
         back_populates="post", cascade="all, delete-orphan"
     )
 
@@ -195,9 +229,7 @@ def _invalidate_post_cache(mapper, connection, target) -> None:
 
 @cache.memoize(timeout=300)
 def _cached_posts():
-    rows = db.session.execute(
-        db.select(BlogPost).order_by(BlogPost.id.desc())
-    ).scalars().all()
+    rows = db.session.execute(db.select(BlogPost).order_by(BlogPost.id.desc())).scalars().all()
     return [
         {
             "id": p.id,
@@ -260,6 +292,7 @@ class CommentForm(FlaskForm):
 
 class DeleteForm(FlaskForm):
     """CSRF token carrier for destructive POST actions."""
+
     submit = SubmitField("Delete")
 
 
@@ -279,6 +312,7 @@ def admin_required(f):
         if not current_user.is_authenticated or not current_user.is_admin:
             abort(403)
         return f(*args, **kwargs)
+
     return wrap
 
 
@@ -303,9 +337,7 @@ def register_routes(app: Flask) -> None:
 
     @app.route("/")
     def get_all_posts():
-        return render_template(
-            "index.html", all_posts=_cached_posts(), delete_form=DeleteForm()
-        )
+        return render_template("index.html", all_posts=_cached_posts(), delete_form=DeleteForm())
 
     @app.route("/post/<int:index>", methods=["GET", "POST"])
     def show_post(index):
@@ -439,8 +471,12 @@ def register_routes(app: Flask) -> None:
     @admin_required
     def get_users():
         users = db.session.execute(db.select(Users).order_by(Users.id)).scalars()
-        return {"users": [{"id": u.id, "name": u.name, "email": u.email,
-                           "is_admin": u.is_admin} for u in users]}
+        return {
+            "users": [
+                {"id": u.id, "name": u.name, "email": u.email, "is_admin": u.is_admin}
+                for u in users
+            ]
+        }
 
     @app.post("/admin/users/<int:user_id>/delete")
     @login_required
@@ -496,9 +532,7 @@ def register_cli(app: Flask) -> None:
     @click.password_option()
     def create_admin(email, name, password):
         email = email.lower().strip()
-        user = db.session.execute(
-            db.select(Users).filter_by(email=email)
-        ).scalar_one_or_none()
+        user = db.session.execute(db.select(Users).filter_by(email=email)).scalar_one_or_none()
         if user is None:
             user = Users(name=name, email=email)
             db.session.add(user)
